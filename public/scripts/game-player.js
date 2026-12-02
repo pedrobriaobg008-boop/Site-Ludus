@@ -81,7 +81,59 @@
         }
     }
 
-    frame.addEventListener('load', watchContent);
+    let gameTokenRequestPending = false;
+    let injectAgain = false;
+    let playerSessionInjected = false;
+    async function injectPlayerSession() {
+        if (container.dataset.gameSessionEnabled !== 'true' || playerSessionInjected) return;
+        if (gameTokenRequestPending) {
+            injectAgain = true;
+            return;
+        }
+        let targetOrigin;
+        try {
+            targetOrigin = new URL(frame.src, window.location.href).origin;
+        } catch {
+            return;
+        }
+        if (!targetOrigin || targetOrigin !== container.dataset.gameOrigin) return;
+
+        gameTokenRequestPending = true;
+        try {
+            const response = await fetch('/api/conta/token-jogo', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: '{}'
+            });
+            if (!response.ok) return;
+            const sessao = await response.json();
+            if (!sessao.token || !sessao.usuario?.id || !sessao.usuario?.nome) return;
+            frame.contentWindow?.postMessage({
+                type: 'MAISLUDUS_SESSAO',
+                token: sessao.token,
+                usuario: sessao.usuario.nome,
+                id: sessao.usuario.id
+            }, targetOrigin);
+            playerSessionInjected = true;
+        } catch {
+            // A sessão não está disponível; o jogo continua em modo anônimo.
+        } finally {
+            gameTokenRequestPending = false;
+            if (injectAgain) {
+                injectAgain = false;
+                injectPlayerSession();
+            }
+        }
+    }
+
+    window.addEventListener('ludus:account-ready', injectPlayerSession);
+
+    frame.addEventListener('load', () => {
+        playerSessionInjected = false;
+        watchContent();
+        injectPlayerSession();
+    });
     new ResizeObserver(fit).observe(container.parentElement);
     window.addEventListener('resize', fit);
     fit();

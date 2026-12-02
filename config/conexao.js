@@ -1,17 +1,35 @@
 const mongoose = require('mongoose');
+const JogadorSite = require('../models/jogador-site');
+const SessaoJogadorSite = require('../models/sessao-jogador-site');
+const ResultadoJogo = require('../models/resultado-jogo');
 // As variáveis entregues pelo Docker têm prioridade sobre um .env empacotado.
 require('dotenv').config();
 
 const URL_MONGODB = process.env.MONGO_URI || process.env.MONGODB_URI;
 let conexaoPromise = null;
+let indicesPromise = null;
+
+const garantirIndicesJogador = () => {
+  if (!indicesPromise) {
+    indicesPromise = Promise.all([JogadorSite.init(), SessaoJogadorSite.init(), ResultadoJogo.init()])
+      .catch((erro) => {
+        indicesPromise = null;
+        throw erro;
+      });
+  }
+  return indicesPromise;
+};
 
 const conectarMongoDB = async () => {
   if (mongoose.connection.readyState === 1) {
+    await garantirIndicesJogador();
     return mongoose.connection;
   }
 
   if (conexaoPromise) {
-    return conexaoPromise;
+    await conexaoPromise;
+    await garantirIndicesJogador();
+    return mongoose.connection;
   }
 
   try {
@@ -24,6 +42,7 @@ const conectarMongoDB = async () => {
     });
 
     await conexaoPromise;
+    await garantirIndicesJogador();
     console.log('✓ Conectado ao MongoDB (banco: ludus) com sucesso!');
 
     return mongoose.connection;

@@ -2,7 +2,7 @@
     <div class="profile-panel-header">
         <div>
             <p class="profile-eyebrow">SEU ESPAÇO +LUDUS</p>
-            <h2 id="profile-panel-title">Meu perfil <span class="profile-preview">Prévia</span></h2>
+            <h2 id="profile-panel-title">Meu perfil</h2>
         </div>
         <button class="profile-icon-button" type="button" data-profile-close aria-label="Fechar perfil">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -11,18 +11,34 @@
 
     <div data-profile-guest>
         <div class="profile-welcome">
-            <img src="/images/ranks/prata.svg" width="100" height="100" alt="Emblema da patente Prata" class="profile-welcome-badge">
+            <img src="/images/ranks/bronze.svg" width="100" height="100" alt="Emblema da patente Bronze" class="profile-welcome-badge">
             <h3>Cada descoberta conta!</h3>
-            <p>Um lugar para ver seus jogos, somar experiências e descobrir novas patentes.</p>
+            <p>Entre ou crie uma conta para salvar seu progresso nos jogos.</p>
         </div>
-        <form class="profile-form" data-profile-form>
-            <label for="profile-display-name">Como podemos chamar você?</label>
-            <input id="profile-display-name" name="displayName" type="text" placeholder="Seu nome ou apelido" maxlength="32" autocomplete="nickname" required data-profile-name-input aria-describedby="profile-demo-note profile-error">
-            <p class="profile-demo-note" id="profile-demo-note">Experimente o perfil com XP e patentes de exemplo.</p>
-            <button class="profile-primary-button" type="submit">Entrar na demonstração <span aria-hidden="true">→</span></button>
-        </form>
+        <div data-profile-login-view>
+            <form class="profile-form" data-profile-login-form>
+                <label for="profile-login">Login</label>
+                <input id="profile-login" name="login" type="text" minlength="3" maxlength="24" autocomplete="username" required>
+                <label for="profile-login-password">Senha</label>
+                <input id="profile-login-password" name="senha" type="password" minlength="8" maxlength="128" autocomplete="current-password" required>
+                <button class="profile-primary-button" type="submit">Entrar <span aria-hidden="true">→</span></button>
+            </form>
+            <button class="profile-guest-button" type="button" data-profile-show-register>Criar conta de jogador</button>
+        </div>
+        <div data-profile-register-view hidden>
+            <form class="profile-form" data-profile-register-form>
+                <label for="profile-register-name">Apelido</label>
+                <input id="profile-register-name" name="nome" type="text" maxlength="32" autocomplete="nickname" required>
+                <label for="profile-register-login">Login</label>
+                <input id="profile-register-login" name="login" type="text" minlength="3" maxlength="24" autocomplete="username" required>
+                <label for="profile-register-password">Senha (8 caracteres ou mais)</label>
+                <input id="profile-register-password" name="senha" type="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+                <button class="profile-primary-button" type="submit">Criar conta <span aria-hidden="true">→</span></button>
+            </form>
+            <button class="profile-guest-button" type="button" data-profile-show-login>Já tenho uma conta</button>
+        </div>
         <button class="profile-guest-button" type="button" data-profile-close>Continuar sem entrar</button>
-        <p class="profile-optional-note">O login é opcional. Os jogos estão sempre abertos para você.</p>
+        <p class="profile-optional-note">Use um apelido, evite dados pessoais e guarde sua senha. Os jogos também podem ser abertos sem entrar.</p>
     </div>
 
     <div data-profile-member hidden>
@@ -36,31 +52,31 @@
         </div>
 
         <div class="profile-rank-card">
-            <img src="/images/ranks/prata.svg" width="112" height="112" alt="Emblema da patente Prata" data-profile-rank-image>
+            <img src="/images/ranks/bronze.svg" width="112" height="112" alt="Emblema da patente Bronze" data-profile-rank-image>
             <div>
                 <p class="profile-eyebrow">PATENTE ATUAL</p>
-                <h3 data-profile-rank>Prata</h3>
-                <p class="profile-rank-title" data-profile-rank-title>Explorador curioso</p>
+                <h3 data-profile-rank>Bronze</h3>
+                <p class="profile-rank-title" data-profile-rank-title>Primeiros passos</p>
             </div>
         </div>
 
         <div class="profile-stats">
             <div class="profile-stat">
                 <span class="profile-stat-label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg> XP total</span>
-                <strong data-profile-xp>2.450</strong>
+                <strong data-profile-xp>0</strong>
                 <span class="profile-stat-caption">em todos os jogos</span>
             </div>
             <div class="profile-stat">
-                <span class="profile-stat-label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 13 7-7 7 7M5 19l7-7 7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg> Nível geral</span>
-                <strong data-profile-level>5</strong>
+                <span class="profile-stat-label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 13l7-7 7 7M5 19l7-7 7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg> Nível geral</span>
+                <strong data-profile-level>1</strong>
                 <span class="profile-stat-caption">uma jornada de descobertas</span>
             </div>
         </div>
 
         <div class="profile-progression">
-            <label for="profile-rank-progress" data-profile-next-rank>Próxima patente: Ouro</label>
-            <progress id="profile-rank-progress" max="100" value="38" data-profile-rank-progress aria-describedby="profile-progress-text">38%</progress>
-            <p id="profile-progress-text" data-profile-progress-text>Faltam 1.550 XP para Ouro</p>
+            <label for="profile-rank-progress" data-profile-next-rank>Próxima patente: Prata</label>
+            <progress id="profile-rank-progress" max="100" value="0" data-profile-rank-progress aria-describedby="profile-progress-text">0%</progress>
+            <p id="profile-progress-text" data-profile-progress-text>Faltam 1.500 XP para Prata</p>
         </div>
 
         <div class="profile-last-played">
@@ -68,8 +84,8 @@
             <a class="profile-game" href="/jogos" data-profile-last-game-link>
                 <img src="/missaoverde.png" width="58" height="58" alt="" data-profile-last-game-image>
                 <span class="profile-game-copy">
-                    <strong data-profile-last-game>Missão Verde</strong>
-                    <span data-profile-last-game-note>Uma aventura pela natureza</span>
+                    <strong data-profile-last-game>Nenhum jogo aberto ainda</strong>
+                    <span data-profile-last-game-note>Escolha um jogo para começar</span>
                     <span class="profile-game-action" data-profile-last-game-action>Explorar jogos</span>
                 </span>
                 <span class="profile-game-arrow" aria-hidden="true">↗</span>
@@ -92,7 +108,7 @@
             </ol>
         </details>
 
-        <p class="profile-demo-note profile-demo-note--member">XP, nível e patentes de exemplo para explorar seu perfil.</p>
+        <p class="profile-demo-note profile-demo-note--member">Seu progresso fica salvo na conta e pode ser usado nos jogos integrados.</p>
         <div class="profile-panel-footer">
             <span>Jogue no seu ritmo.</span>
             <button type="button" data-profile-logout>Sair do perfil <span aria-hidden="true">↗</span></button>

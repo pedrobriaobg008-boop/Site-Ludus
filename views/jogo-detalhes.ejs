@@ -32,7 +32,7 @@
                 <div class="jogo-player-area">
                     <% if (jogo.link_jogar) { %>
                         <div class="jogo-iframe-shell">
-                            <div class="jogo-iframe-container" data-width="<%= gameResolution.width %>" data-height="<%= gameResolution.height %>" style="--game-width: <%= gameResolution.width %>; --game-height: <%= gameResolution.height %>;">
+                            <div class="jogo-iframe-container" data-width="<%= gameResolution.width %>" data-height="<%= gameResolution.height %>" data-game-origin="<%= gameOrigin %>" data-game-session-enabled="<%= gameSessionEnabled ? 'true' : 'false' %>" style="--game-width: <%= gameResolution.width %>; --game-height: <%= gameResolution.height %>;">
                                 <iframe
                                     src="<%= jogo.link_jogar %>"
                                     class="jogo-iframe"

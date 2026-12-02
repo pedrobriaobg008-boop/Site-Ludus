@@ -9,8 +9,12 @@ const equipe = require('./models/equipe');
 const parceiros = require('./models/parceiros');
 const ConteudoRelacionado = require('./models/conteudo-relacionado');
 const EquipeFoto = require('./models/equipe-foto');
+const contasJogadorApi = require('./api/contas-jogador');
+const jogoApi = require('./api/jogo');
+const { allowedGameOrigins } = require('./helpers/game-api-config');
 
 const app = express();
+app.set('trust proxy', 1);
 
 const normalizarCategoria = (texto = '') => String(texto)
   .normalize('NFD')
@@ -92,6 +96,7 @@ const inicializarEquipeNoBanco = async () => {
 
 // Middleware
 app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.json({ limit: '32kb' }));
 // Builds enviados pelo painel ficam em um volume compartilhado com o admin.
 // Em desenvolvimento, sem a variável, o diretório continua dentro de public.
 app.use('/jogos-publicados', express.static(process.env.GAME_PUBLIC_DIR || path.join(__dirname, 'public', 'jogos-publicados')));
@@ -181,6 +186,9 @@ app.get('/api/categorias', async (req, res) => {
     res.status(500).json({ erro: 'Falha ao buscar categorias' });
   }
 });
+
+app.use('/api/conta', contasJogadorApi);
+app.use('/api/jogo', jogoApi);
 
 app.get('/artigos', async (req, res) => {
   try {
@@ -276,6 +284,22 @@ app.get('/jogo/:id', async (req, res) => {
     res.render('jogo-detalhes', {
       gameResolution: gameResolution(jogo),
       jogo,
+      gameOrigin: (() => {
+        try {
+          const url = new URL(jogo.link_jogar, `${req.protocol}://${req.get('host')}`);
+          return allowedGameOrigins.includes(url.origin) ? url.origin : '';
+        } catch {
+          return '';
+        }
+      })(),
+      gameSessionEnabled: (() => {
+        try {
+          const url = new URL(jogo.link_jogar, `${req.protocol}://${req.get('host')}`);
+          return allowedGameOrigins.includes(url.origin);
+        } catch {
+          return false;
+        }
+      })(),
       jogosRelacionados,
       conteudosRelacionados,
       adminArtigosUrl
@@ -340,6 +364,18 @@ app.get('/conteudo/pdf/:id', async (req, res) => {
 
 app.get('/contato', (req, res) => {
   res.render('contato');
+});
+
+app.use((erro, req, res, next) => {
+  if (res.headersSent) return next(erro);
+  if (req.path.startsWith('/api/')) {
+    const status = Number.isInteger(erro.status) && erro.status >= 400 ? erro.status : 500;
+    const mensagem = status === 413
+      ? 'Corpo da requisição muito grande.'
+      : status < 500 ? 'Requisição inválida.' : 'Falha interna.';
+    return res.status(status).json({ erro: mensagem });
+  }
+  return next(erro);
 });
 
 module.exports = app;
